@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>脆脆 · 极光圣诞夜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#041126;color:#fff5de;text-align:center;font:16px Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow:hidden}canvas{position:fixed;inset:0;touch-action:none}header,footer{position:fixed;width:100%;pointer-events:none;text-shadow:0 2px 10px #000}header{top:max(4vh,env(safe-area-inset-top))}small{font:10px Georgia;letter-spacing:4px;color:#ffe4af}h1{font-size:clamp(24px,4vh,46px);font-weight:400;letter-spacing:3px;margin:7px 0}footer{bottom:max(3vh,env(safe-area-inset-bottom));font-size:13px;letter-spacing:1px}button{pointer-events:auto;font:14px inherit;font-family:inherit;letter-spacing:1px;border:1px solid #f9d59580;background:#051528aa;border-radius:30px;padding:11px 17px;color:inherit;cursor:pointer;margin:4px}#read{background:#ffe7bd;color:#352612}#hint{margin:0 auto 11px;max-width:94%}dialog{padding:30px 24px;background:#0b2037f7;color:inherit;border:1px solid #fbd38b80;border-radius:18px;max-width:min(90vw,430px);max-height:88dvh}dialog::backdrop{background:#01061c99;backdrop-filter:blur(6px)}p{line-height:2}#letter{text-align:left}#photo{max-width:100%;max-height:55vh}#end{color:#ffd494;font-size:14px}a{color:#ffdfab}button:active{transform:scale(.94)}@media(max-height:540px){header{width:26%;top:9%}footer{width:27%;right:1%;bottom:8%}small{letter-spacing:1px}button{padding:8px}#hint{font-size:11px}}
+</style>
+<canvas aria-label="轻触圣诞树展开相片，滑动旋转"></canvas>
+<header><small>✧ MERRY CHRISTMAS ✧</small><h1>致 脆脆</h1></header>
+<footer><div id="hint"></div><button id="toggle">散开星光</button><button id="read">拆开来信</button><button id="add">＋ 照片</button></footer>
+<dialog id="box"><small>CHRISTMAS · FOR YOU</small><h2 id="who"></h2><img id="photo" hidden><p id="letter"></p><p id="end"></p><input id="files" type="file" accept="image/*" multiple hidden><button id="choose" hidden>从相册选择</button><a id="save" hidden>保存含照片的网页</a><button id="closeBtn">返回</button></dialog>
+<script id="album" type="application/json">[]</script>
+<script>
+const [person,sub,msg,sign,hue]=["脆脆","愿你的世界，永远有星光。","愿这个冬天，有温柔的雪，也有只属于你的闪闪发亮。","愿你的世界，永远有星光。",165], $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),{sin,cos,PI,pow}=Math,tau=PI*2,r=Math.random,cl=v=>Math.max(0,Math.min(1,v)),mix=(a,b,k)=>a+(b-a)*k;
+function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')}
+let W,H,X,Y,S,bg,base,ratio,spin=0,phase=0,openSky=false,hits=[],pics=[],saved=JSON.parse($('album').textContent);
+function landscape(c,w,h,n){
+let hueShift=n*38;let line=h*.665,g=c.createLinearGradient(0,0,0,h);
+['#02081d','#09224a','hsl('+(hue+hueShift)+' 50% 43%)','#f9b68c','#285371','#041128','#020818'].forEach((v,i)=>g.addColorStop([0,.36,.59,.67,.672,.86,1][i],v));c.fillStyle=g;c.fillRect(0,0,w,h);
+for(let i=0;i<w*1.8;i++){c.fillStyle='rgba(243,251,255,'+r()*.84+')';c.fillRect(w*r(),line*r(),1.4,1.4)}
+for(let j=0;j<3;j++){c.beginPath();c.moveTo(0,line);let noise=0;for(let i=0;i<=w;i++){noise=noise*.94+(r()-.5)*h*.013;let x=i/w;let y=line-h*(.14-j*.05+.045*sin(x*14+n+j)+.02*sin(x*29+n))+noise;c.lineTo(i,y)}c.lineTo(w,line);c.fillStyle=['#52638b','#233964','#0c213c'][j];c.fill()}
+for(let i=0;i<w*.8;i++){let x=r()*w,k=1+r()*h*.045;c.fillStyle='#07182e';c.beginPath();c.moveTo(x-k*.2,line);c.lineTo(x,line-k);c.lineTo(x+k*.2,line);c.fill()}
+for(let i=0;i<160;i++){let x=w*r(),y=line-r()*6;c.fillStyle='#ffdc9a';c.fillRect(x,y,1+r()*2,1.6);c.fillStyle='#ffb94f40';c.fillRect(x,2*line-y,1,r()*15)}
+for(let i=0;i<1800;i++){c.fillStyle='rgba(119,187,242,'+r()*.11+')';c.fillRect(w*r(),line+r()*h*.3,w*r()*.055,1)}
+if(n){c.fillStyle='#fff5c4';c.beginPath();c.arc(w*(.18+n*.066),h*.34,12+n,0,tau);c.fill()}
+}
+function size(){W=innerWidth;H=innerHeight;ratio=Math.min(devicePixelRatio,1.75);cv.width=W*ratio;cv.height=H*ratio;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(ratio,0,0,ratio,0,0);X=W/2;S=Math.min(H*(H<541?.69:.557),W*1.09);Y=(H-S)/2;bg=surface(W,H);landscape(bg,W,H,0);base=surface(500,100);let grad=base.createRadialGradient(250,50,0,250,50,245);grad.addColorStop(0,'#ffc36d8a');grad.addColorStop(1,'#ffe69a00');base.scale(1,.2);base.fillStyle=grad;base.fillRect(0,0,500,500)}
+onresize=size;size()
+function light(color){let c=surface(64,64),g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.14,color);g.addColorStop(.23,color+'a0');g.addColorStop(.54,color+'33');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(0,0,64,64);return c.canvas}
+let lamps=['#ffca55','#fff0a1','#ff4132','#46ffa0','#fffbe3','#ffa534'].map(light)
+function glow(x,y,s,i){ctx.drawImage(lamps[i],x-s/2,y-s/2,s,s)}
+let pts=Array.from({length:30000},(_,i)=>{let v=r(),a=r()*tau,k=i%10===0,f=(v*9)%1,d=(.04+.294*v)*(.6+.4*f)*Math.sqrt(r());if(k){a=v*tau*5;d=.04+.31*v;v+=.012*r()}let b=tau*r(),m=r()*2-1,q=Math.cbrt(r())*.36;return [a,d,v,b,q*Math.sqrt(1-m*m),q*m,k?1:i%17===1?2:i%8===3?0:3,r()]})
+let snow=Array.from({length:165},()=>[r(),r(),r()])
+function album(){pics=[];if(saved.length){for(let src of saved){let im=new Image();im.src=src;pics.push(im)}}else for(let j=1;j<=8;j++){let c=surface(260,260);landscape(c,260,260,j);pics.push(c.canvas)}}
+album()
+function flip(){openSky=!openSky;$('toggle').textContent=openSky?'聚成圣诞树':'散开星光';$('hint').textContent=openSky?'轻触画框看大图 · 左右滑动旋转':sub}
+$('hint').textContent=sub;$('toggle').onclick=flip
+let start=performance.now(),last=start,drag=null
+function draw(now){
+let dt=Math.min(.08,(now-last)/1000);last=now;let t=(now-start)*.001,build=cl(t/3.6);if(!drag)spin+=dt*.19;phase=cl(phase+dt*(openSky?1:-1)*.85);let u=phase*phase*(3-2*phase)
+ctx.drawImage(bg.canvas,0,0,W,H)
+ctx.globalCompositeOperation='lighter'
+for(let j=0;j<2;j++){for(let x=0;x<W;x+=3){let a=x/W*6+t*.18+j*2,y=H*(.27+.074*sin(a)+.04*cos(a*2.3)+j*.055),c=ctx.createLinearGradient(0,y-H*.24,0,y+H*.03);let col='hsla('+(hue+j*37+sin(a)*22)+',92%,61%,';c.addColorStop(0,col+'0)');c.addColorStop(.8,col+(.15+.08*sin(a*3)+.026*sin(x*.9))+')');c.addColorStop(1,col+'0)');ctx.fillStyle=c;ctx.fillRect(x,y-H*.24,3,H*.27)}}
+ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(1,28,21,'+(.83*(1-u))+')';ctx.beginPath();ctx.moveTo(X,Y+S*(1-build));for(let j=1;j<=9;j++){if(j/9>1-build){ctx.lineTo(X-S*(.029+j*.03),Y+S*j/9);ctx.lineTo(X-S*j*.022,Y+S*j/9)}}for(let j=9;j>0;j--){if(j/9>1-build){ctx.lineTo(X+S*j*.022,Y+S*j/9);ctx.lineTo(X+S*(.029+j*.03),Y+S*j/9)}}ctx.fill();ctx.globalCompositeOperation='lighter';ctx.drawImage(base.canvas,X-S*.54,Y+S*.91,S*1.08,S*.23)
+ctx.globalAlpha=.74-u*.28;for(let i=0;i<pts.length;i++){let [a,d,v,b,q,m,l,z]=pts[i];if(v<1-build-.015)continue
+let A=a+spin,B=b+spin*1.65,D=cos(A)*d,x=X+S*mix(sin(A)*d,sin(B)*q,u),y=Y+S*mix(v+.19*D,.51+m+.025*sin(t+b),u)
+if(i%10&&l===3){ctx.fillStyle=z>.7?'#35713a83':'#0d5f3766';let f=S*(.0017+z*.0027);ctx.fillRect(x,y,f,f)}
+else{let f=S*(l===1?.006+z*.006:.003+pow(z,7)*.027)*(1+.24*sin(3*t+b*8));glow(x,y,f,l)}}
+let y=Y+S*(1-build),x=X+sin(build*tau*5)*S*(1-build)*.34
+ctx.globalAlpha=1-u;glow(x,y,S*.35,0);glow(x,y,S*.17,4);ctx.fillStyle='#fff6b1';ctx.beginPath();for(let i=0;i<16;i++){let a=i*PI/8,f=S*(i%2?.009:i%4?.03:.061);ctx.lineTo(x+cos(a)*f,y+sin(a)*f)}ctx.fill()
+ctx.globalAlpha=1;for(let [a,b,d] of snow)glow((W*a+sin(t+b*100)*17+W)%W,(H*b+t*(5+d*21))%H,2+7*d,4)
+ctx.globalCompositeOperation='source-over';hits=[]
+if(u>.02){let n=pics.length;for(let i=0;i<n;i++){let a=tau*i/n+spin*.75,k=.332+.025*cos(a);let x=X+S*k*sin(a)*u,y=Y+S*(.51+.4*cos(a)*u),s=S*.147*u,im=pics[i];if(!im.width)continue;ctx.save();ctx.translate(x,y);ctx.rotate(.13*sin(i*7+t));ctx.shadowBlur=12;ctx.shadowColor='#ffbe48';ctx.fillStyle='#ffe2a2';ctx.fillRect(-s/2,-s/2,s,s);ctx.shadowBlur=0;let f=Math.min(im.width,im.height);ctx.drawImage(im,(im.width-f)/2,(im.height-f)/2,f,f,-.45*s,-.45*s,.9*s,.9*s);ctx.restore();hits.push({x,y,s,im})}}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw)
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,spin];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(drag)spin=drag[2]+(e.clientX-drag[0])*.011}
+cv.onpointercancel=()=>drag=null
+cv.onpointerup=e=>{if(!drag)return;let dist=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);drag=null;if(dist>9)return;let a=hits.find(h=>Math.hypot(h.x-e.clientX,h.y-e.clientY)<h.s*.75);if(!a)return flip();show(person,'','');$('photo').src=a.im.src||a.im.toDataURL();$('photo').hidden=false}
+function show(title,line,foot){for(let id of ['choose','save','photo'])$(id).hidden=true;$('who').textContent=title;$('letter').textContent=line;$('end').textContent=foot;$('box').showModal()}
+$('read').onclick=()=>show(person+'，圣诞快乐！',msg,sign)
+$('closeBtn').onclick=()=>$('box').close()
+$('add').onclick=()=>{show('把回忆挂上树','选 1 至 8 张照片，替换冬景小卡。照片只在本机处理。保存新版网页后，收到文件的人也能看到这些照片。','');$('choose').hidden=false;if(saved.length)exportPage()}
+$('choose').onclick=()=>$('files').click()
+function exportPage(){let doc=document.documentElement.cloneNode(true);doc.querySelector('#album').textContent=JSON.stringify(saved);doc.querySelector('dialog').removeAttribute('open');doc.querySelector('#photo').removeAttribute('src');doc.querySelector('#save').removeAttribute('href');doc.querySelector('#toggle').textContent='散开星光';let a=$('save');if(a.href)URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob(['<!doctype html>'+doc.outerHTML],{type:'text/html;charset=utf-8'}));a.download=person+'-极光圣诞.html';a.hidden=false}
+$('files').onchange=async e=>{let arr=[];$('end').textContent='正在装裱…';for(let file of [...e.target.files].slice(0,8)){let url=URL.createObjectURL(file);try{let im=new Image();im.src=url;await im.decode();let f=Math.min(1,1080/Math.max(im.width,im.height)),c=surface(im.width*f,im.height*f);c.drawImage(im,0,0,c.canvas.width,c.canvas.height);arr.push(c.canvas.toDataURL('image/jpeg',.85))}catch{}URL.revokeObjectURL(url)}if(!arr.length){$('end').textContent='请换用 JPG 或 PNG';return}saved=arr;album();if(!openSky)flip();$('end').textContent='已挂上 '+arr.length+' 张照片';exportPage()}
+</script></html>
