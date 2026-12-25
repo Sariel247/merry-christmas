@@ -7,7 +7,7 @@
 <footer><div id="hint"></div><button id="toggle">散开星光</button><button id="read">读儿子的信</button></footer>
 <dialog id="box"><small>CHRISTMAS · FOR YOU</small><h2 id="who"></h2><p id="letter"></p><p id="end"></p><button id="closeBtn">返回</button></dialog>
 <script>
-const [person,sub,msg,sign,hue]=["妈妈","愿妈妈身体健康，天天都有好心情","妈，平时总是你叮嘱我好好吃饭、早点睡，今天换我也叮嘱你一回。天冷了记得穿暖和点，累了就歇一歇，家里的事咱们一起做。新的一年，我想多陪你散散步，听你聊聊身边的新鲜事。","愿你身体健康，日子舒心，每天都笑眯眯的。",342], $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),{sin,cos,PI,pow}=Math,tau=PI*2,r=Math.random,cl=v=>Math.max(0,Math.min(1,v)),mix=(a,b,k)=>a+(b-a)*k;
+const [person,sub,msg,sign,hue]=["妈妈","愿妈妈身体健康，天天都有好心情","愿你平安健康，心情舒畅，每一天都有值得开心的小事。希望新的一年，烦恼少一点，快乐多一点，生活顺心，万事如意。","——儿子",342], $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),{sin,cos,PI,pow}=Math,tau=PI*2,r=Math.random,cl=v=>Math.max(0,Math.min(1,v)),mix=(a,b,k)=>a+(b-a)*k;
 function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')}
 let W,H,X,Y,S,bg,base,ratio,spin=0,phase=0,openSky=false,veil;
 function landscape(c,w,h,n){
@@ -198,7 +198,7 @@ cv.onpointermove=e=>{if(drag)spin=drag[2]+(e.clientX-drag[0])*.011}
 cv.onpointercancel=()=>drag=null
 cv.onpointerup=e=>{if(!drag)return;let d=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);drag=null;if(d<9)flip()}
 function show(title,line,foot){$('who').textContent=title;$('letter').textContent=line;$('end').textContent=foot;$('box').showModal()}
-$('read').onclick=()=>show(person+'，圣诞快乐！',msg,sign+"　——儿子")
+$('read').onclick=()=>show(person+'，圣诞快乐！🎄',msg,sign)
 $('closeBtn').onclick=()=>$('box').close()
 </script></html>
 
