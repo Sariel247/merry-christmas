@@ -4,7 +4,7 @@
 </style>
 <canvas aria-label="轻触圣诞树散开星光，滑动旋转"></canvas>
 <header><small>✧ MERRY CHRISTMAS ✧</small><h1>送给妈妈</h1></header>
-<footer><div id="hint"></div><button id="toggle">散开星光</button><button id="read">读小雨的信</button></footer>
+<footer><div id="hint"></div><button id="toggle">散开星光</button><button id="read">读儿子的信</button></footer>
 <dialog id="box"><small>CHRISTMAS · FOR YOU</small><h2 id="who"></h2><p id="letter"></p><p id="end"></p><button id="closeBtn">返回</button></dialog>
 <script>
 const [person,sub,msg,sign,hue]=["妈妈","愿你常有好心情，也常有自己的小欢喜","做这棵圣诞树的时候，我一直在想，你点开它的时候会不会笑。妈，新的一年，希望你也多偏心自己一点。喜欢的东西就买，想去的地方咱们一起去。还有一句平时不太好意思说的话，趁今天偷偷告诉你。","妈妈，我爱你。",342], $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),{sin,cos,PI,pow}=Math,tau=PI*2,r=Math.random,cl=v=>Math.max(0,Math.min(1,v)),mix=(a,b,k)=>a+(b-a)*k;
@@ -198,7 +198,7 @@ cv.onpointermove=e=>{if(drag)spin=drag[2]+(e.clientX-drag[0])*.011}
 cv.onpointercancel=()=>drag=null
 cv.onpointerup=e=>{if(!drag)return;let d=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);drag=null;if(d<9)flip()}
 function show(title,line,foot){$('who').textContent=title;$('letter').textContent=line;$('end').textContent=foot;$('box').showModal()}
-$('read').onclick=()=>show(person+'，圣诞快乐！',msg,sign+"　——小雨")
+$('read').onclick=()=>show(person+'，圣诞快乐！',msg,sign+"　——儿子")
 $('closeBtn').onclick=()=>$('box').close()
 </script></html>
 
